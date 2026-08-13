@@ -9,6 +9,7 @@ interface AppState {
   currentView: ViewType;
   sidebarCollapsed: boolean;
   commandPaletteOpen: boolean;
+  commandPaletteMode: 'search' | 'add';
   darkMode: boolean;
 
   // Data
@@ -38,6 +39,7 @@ interface AppState {
   setCurrentView: (view: ViewType) => void;
   toggleSidebar: () => void;
   toggleCommandPalette: () => void;
+  openCommandPalette: (mode?: 'search' | 'add') => void;
   toggleDarkMode: () => void;
 
   // Actions - Tasks
@@ -101,6 +103,7 @@ export const useStore = create<AppState>()(
       currentView: 'dashboard',
       sidebarCollapsed: false,
       commandPaletteOpen: false,
+      commandPaletteMode: 'search',
       darkMode: false,
 
       tasks: seedData.tasks,
@@ -123,7 +126,8 @@ export const useStore = create<AppState>()(
       // Navigation
       setCurrentView: (view) => set({ currentView: view }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
-      toggleCommandPalette: () => set((s) => ({ commandPaletteOpen: !s.commandPaletteOpen })),
+      toggleCommandPalette: () => set((s) => ({ commandPaletteOpen: !s.commandPaletteOpen, commandPaletteMode: 'search' })),
+      openCommandPalette: (mode = 'search') => set({ commandPaletteOpen: true, commandPaletteMode: mode }),
       toggleDarkMode: () => set((s) => ({ darkMode: !s.darkMode })),
 
       // Tasks

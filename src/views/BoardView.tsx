@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '../store/useStore';
 import type { TaskStatus, Priority } from '../types';
@@ -154,19 +154,21 @@ function DroppableColumn({ column, tasks, onOpen }: any) {
 }
 
 export default function BoardView() {
-  const { tasks, filters, setFilter, clearFilters, projects, openTaskDetail, moveTask, reorderTasks, toggleCommandPalette } = useStore();
+  const { tasks, filters, setFilter, clearFilters, projects, openTaskDetail, moveTask, reorderTasks, openCommandPalette } = useStore();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
-  const filtered = useStore((s) => s.getFilteredTasks());
+  const getFilteredTasks = useStore((s) => s.getFilteredTasks);
+  
+  const filtered = useMemo(() => getFilteredTasks(), [tasks, filters, getFilteredTasks]);
 
-  const columnTasks: Record<TaskStatus, typeof filtered> = {
+  const columnTasks = useMemo(() => ({
     'todo': filtered.filter((t) => t.status === 'todo'),
     'in-progress': filtered.filter((t) => t.status === 'in-progress'),
     'done': filtered.filter((t) => t.status === 'done'),
-  };
+  }), [filtered]);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -218,7 +220,7 @@ export default function BoardView() {
               }} />
             )}
           </button>
-          <button onClick={toggleCommandPalette} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button onClick={() => openCommandPalette('add')} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Plus size={14} /> Add task
           </button>
         </div>

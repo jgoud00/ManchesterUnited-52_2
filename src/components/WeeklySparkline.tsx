@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useStore } from '../store/useStore';
-import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, CartesianGrid } from 'recharts';
 import { format, subDays } from 'date-fns';
 import { TrendingUp } from 'lucide-react';
 
@@ -33,8 +33,8 @@ export default function WeeklySparkline() {
         </h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <TrendingUp size={14} style={{ color: 'var(--success)' }} />
-          <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
-            {total} completed
+          <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            {total} <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>completed</span>
           </span>
         </div>
       </div>
@@ -47,7 +47,8 @@ export default function WeeklySparkline() {
                 <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--text-tertiary)' }} />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" opacity={0.4} />
+            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--text-tertiary)' }} dy={10} />
             <Tooltip
               contentStyle={{
                 background: 'var(--bg-secondary)',
@@ -55,15 +56,19 @@ export default function WeeklySparkline() {
                 borderRadius: 'var(--radius-md)',
                 fontSize: '12px',
                 color: 'var(--text-primary)',
+                boxShadow: 'var(--shadow-lg)'
               }}
-              labelStyle={{ color: 'var(--text-secondary)' }}
+              labelStyle={{ color: 'var(--text-secondary)', marginBottom: '4px' }}
+              cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '3 3' }}
             />
             <Area
               type="monotone"
               dataKey="completed"
               stroke="var(--accent)"
-              strokeWidth={2}
+              strokeWidth={3}
               fill="url(#sparkGrad)"
+              dot={{ r: 3, fill: 'var(--bg-primary)', stroke: 'var(--accent)', strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: 'var(--accent)', stroke: 'var(--bg-primary)', strokeWidth: 2 }}
               animationDuration={1000}
             />
           </AreaChart>

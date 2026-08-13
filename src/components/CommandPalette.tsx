@@ -14,9 +14,9 @@ const viewItems: { view: ViewType; label: string; icon: React.ReactNode }[] = [
 ];
 
 export default function CommandPalette() {
-  const { toggleCommandPalette, setCurrentView, addTask, projects } = useStore();
+  const { toggleCommandPalette, setCurrentView, addTask, projects, commandPaletteMode, openCommandPalette } = useStore();
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState<'search' | 'add'>('search');
+  const mode = commandPaletteMode;
   const [newTitle, setNewTitle] = useState('');
   const [newProjectId, setNewProjectId] = useState(projects[0]?.id ?? '');
   const [newPriority, setNewPriority] = useState<Priority>('medium');
@@ -106,7 +106,7 @@ export default function CommandPalette() {
               <div style={{ padding: '8px', maxHeight: '300px', overflow: 'auto' }}>
                 {/* Quick add */}
                 <button
-                  onClick={() => setMode('add')}
+                  onClick={() => openCommandPalette('add')}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '12px',
                     padding: '10px 12px', borderRadius: 'var(--radius-md)',
@@ -189,7 +189,7 @@ export default function CommandPalette() {
                 </select>
               </div>
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                <button onClick={() => setMode('search')} className="btn-secondary">Cancel</button>
+                <button onClick={() => openCommandPalette('search')} className="btn-secondary">Cancel</button>
                 <button onClick={handleAddTask} className="btn-primary">Add task</button>
               </div>
             </div>

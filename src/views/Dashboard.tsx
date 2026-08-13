@@ -12,7 +12,7 @@ const stagger: Variants = {
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 };
 
 export default function Dashboard() {
@@ -21,8 +21,10 @@ export default function Dashboard() {
   const goals = useStore((s) => s.goals);
   const streak = useStore((s) => s.streak);
   const todayCompleted = useStore((s) => s.getTodayCompletedCount());
+  const openCommandPalette = useStore((s) => s.openCommandPalette);
   const setView = useStore((s) => s.setCurrentView);
   const openTaskDetail = useStore((s) => s.openTaskDetail);
+  const updateTask = useStore((s) => s.updateTask);
 
   const todayStr = new Date().toISOString().split('T')[0];
   const todayTasks = tasks.filter((t) => t.dueDate <= todayStr && t.status !== 'done');
@@ -48,9 +50,9 @@ export default function Dashboard() {
 
   const getDueColor = (date: string) => {
     const diff = differenceInDays(parseISO(date), new Date());
-    if (diff < 0) return 'var(--priority-high)';
-    if (diff <= 1) return 'var(--priority-medium)';
-    return 'var(--text-tertiary)';
+    if (diff < 1) return 'var(--priority-high)'; // red for <24h
+    if (diff <= 2) return 'var(--priority-medium)'; // amber for 1-2 days
+    return 'var(--text-tertiary)'; // neutral for 3+ days
   };
 
   return (
@@ -83,10 +85,10 @@ export default function Dashboard() {
         {/* Quick stats */}
         <motion.div variants={fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Today summary */}
-          <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px' }}>
+          <div className="card stat-card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', transition: 'all 0.2s ease', cursor: 'default' }}>
             <div style={{
               width: 40, height: 40, borderRadius: 'var(--radius-md)',
-              background: 'var(--accent-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(99, 96, 224, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <CheckCircle2 size={20} style={{ color: 'var(--accent)' }} />
             </div>
@@ -98,10 +100,10 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px' }}>
+          <div className="card stat-card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', transition: 'all 0.2s ease', cursor: 'default' }}>
             <div style={{
               width: 40, height: 40, borderRadius: 'var(--radius-md)',
-              background: 'rgba(199, 87, 61, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(199, 87, 61, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <AlertTriangle size={20} style={{ color: 'var(--priority-high)' }} />
             </div>
@@ -113,10 +115,10 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px' }}>
+          <div className="card stat-card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', transition: 'all 0.2s ease', cursor: 'default' }}>
             <div style={{
               width: 40, height: 40, borderRadius: 'var(--radius-md)',
-              background: 'rgba(199, 87, 61, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(200, 151, 62, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <Clock size={20} style={{ color: 'var(--priority-medium)' }} />
             </div>
@@ -162,38 +164,61 @@ export default function Dashboard() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {upcoming.map((task) => (
-                  <button
+                  <div
                     key={task.id}
-                    onClick={() => openTaskDetail(task.id)}
+                    className="upcoming-task"
                     style={{
                       display: 'flex', alignItems: 'center', gap: '12px',
                       padding: '10px 12px', borderRadius: 'var(--radius-md)',
                       background: 'var(--bg-primary)', border: '1px solid var(--border)',
-                      cursor: 'pointer', width: '100%', textAlign: 'left',
                       transition: 'all 0.15s ease',
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--accent)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; }}
                   >
-                    <div style={{
-                      width: 8, height: 8, borderRadius: '50%',
-                      background: getProjectColor(task.projectId), flexShrink: 0,
-                    }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{
-                        fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)',
-                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                      }}>
-                        {task.title}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateTask(task.id, { status: 'done' });
+                      }}
+                      className="task-checkbox"
+                      style={{
+                        width: 16, height: 16, borderRadius: '4px',
+                        border: '1.5px solid var(--text-tertiary)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: 'transparent', cursor: 'pointer', flexShrink: 0,
+                      }}
+                    >
+                      <CheckCircle2 size={12} className="check-icon" style={{ opacity: 0, color: 'var(--accent)' }} />
+                    </button>
+                    
+                    <button
+                      onClick={() => openTaskDetail(task.id)}
+                      style={{
+                        flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '12px',
+                        background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', padding: 0
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{
+                          fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)',
+                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                          display: 'flex', alignItems: 'center', gap: '6px'
+                        }}>
+                          {task.title}
+                          <div style={{
+                            width: 6, height: 6, borderRadius: '50%',
+                            background: task.priority === 'high' ? 'var(--priority-high)' : task.priority === 'medium' ? 'var(--priority-medium)' : 'var(--priority-low)',
+                            flexShrink: 0,
+                          }} title={`Priority: ${task.priority}`} />
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
+                          {getProjectName(task.projectId)}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
-                        {getProjectName(task.projectId)}
-                      </div>
-                    </div>
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: getDueColor(task.dueDate), whiteSpace: 'nowrap' }}>
-                      {formatDue(task.dueDate)}
-                    </span>
-                  </button>
+                      <span style={{ fontSize: '11px', fontWeight: 600, color: getDueColor(task.dueDate), whiteSpace: 'nowrap' }}>
+                        {formatDue(task.dueDate)}
+                      </span>
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
@@ -218,12 +243,13 @@ export default function Dashboard() {
                 See all <ArrowRight size={12} />
               </button>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {goals.map((goal) => {
                 const pct = Math.round((goal.currentCount / goal.targetCount) * 100);
+                const isNearCompletion = pct >= 80;
                 return (
                   <div key={goal.id}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>
                         {goal.title}
                       </span>
@@ -238,11 +264,12 @@ export default function Dashboard() {
                     }}>
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: `${pct}%` }}
+                        animate={{ width: `${Math.min(pct, 100)}%` }}
                         transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
                         style={{
                           height: '100%', borderRadius: 3,
-                          background: pct >= 100 ? 'var(--success)' : 'var(--accent)',
+                          background: isNearCompletion ? 'var(--success)' : 'var(--accent)',
+                          boxShadow: `0 0 8px ${isNearCompletion ? 'var(--success)' : 'var(--accent)'}`,
                         }}
                       />
                     </div>
@@ -253,6 +280,26 @@ export default function Dashboard() {
           </div>
         </motion.div>
       </div>
+      
+      <style>{`
+        .stat-card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-lg);
+          border-color: rgba(255, 255, 255, 0.1);
+        }
+        .upcoming-task:hover {
+          border-color: var(--text-secondary) !important;
+        }
+        .upcoming-task:hover .task-checkbox {
+          border-color: var(--accent) !important;
+        }
+        .task-checkbox:hover {
+          background: var(--accent-soft) !important;
+        }
+        .task-checkbox:hover .check-icon {
+          opacity: 1 !important;
+        }
+      `}</style>
     </motion.div>
   );
 }

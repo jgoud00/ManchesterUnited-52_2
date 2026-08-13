@@ -1,15 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, Suspense, lazy } from 'react';
 import { useStore } from './store/useStore';
 import Sidebar from './components/Sidebar';
 import MobileNav from './components/MobileNav';
-import Dashboard from './views/Dashboard';
-import BoardView from './views/BoardView';
-import CalendarView from './views/CalendarView';
-import GoalsView from './views/GoalsView';
-import AnalyticsView from './views/AnalyticsView';
-import PomodoroView from './views/PomodoroView';
 import TaskDetail from './components/TaskDetail';
 import CommandPalette from './components/CommandPalette';
+
+// Lazy load views for better performance
+const Dashboard = lazy(() => import('./views/Dashboard'));
+const BoardView = lazy(() => import('./views/BoardView'));
+const CalendarView = lazy(() => import('./views/CalendarView'));
+const GoalsView = lazy(() => import('./views/GoalsView'));
+const AnalyticsView = lazy(() => import('./views/AnalyticsView'));
+const PomodoroView = lazy(() => import('./views/PomodoroView'));
 
 export default function App() {
   const { currentView, darkMode, sidebarCollapsed, taskDetailOpen, commandPaletteOpen, toggleCommandPalette } = useStore();
@@ -58,7 +60,13 @@ export default function App() {
           overflow: 'hidden',
         }}
       >
-        {renderView()}
+        <Suspense fallback={
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-tertiary)' }}>
+            Loading view...
+          </div>
+        }>
+          {renderView()}
+        </Suspense>
       </main>
       <MobileNav />
       {taskDetailOpen && <TaskDetail />}

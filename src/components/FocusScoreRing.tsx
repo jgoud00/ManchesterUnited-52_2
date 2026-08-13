@@ -15,7 +15,7 @@ export default function FocusScoreRing() {
   useEffect(() => {
     let frame: number;
     const start = performance.now();
-    const duration = 1200;
+    const duration = 800;
     const animate = (now: number) => {
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
@@ -60,9 +60,9 @@ export default function FocusScoreRing() {
             strokeDasharray={circumference}
             initial={{ strokeDashoffset: circumference }}
             animate={{ strokeDashoffset: offset }}
-            transition={{ duration: 1.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+            transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
             style={{
-              filter: 'drop-shadow(0 0 8px var(--accent))',
+              filter: 'drop-shadow(0 0 16px var(--accent))',
             }}
           />
         </svg>
@@ -88,6 +88,15 @@ export default function FocusScoreRing() {
           <span style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
             out of 100
           </span>
+          {/* Trend indicator */}
+          <motion.div
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 0.4 }}
+            style={{ fontSize: '11px', color: 'var(--success)', fontWeight: 600, marginTop: '2px' }}
+          >
+            +5 from yesterday
+          </motion.div>
         </div>
       </div>
 

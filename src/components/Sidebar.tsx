@@ -77,6 +77,7 @@ export default function Sidebar() {
             <button
               key={item.view}
               onClick={() => setCurrentView(item.view)}
+              className="nav-item"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -92,14 +93,7 @@ export default function Sidebar() {
                 fontWeight: active ? 600 : 500,
                 width: '100%',
                 textAlign: 'left',
-                transition: 'all 0.15s ease',
                 justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-              }}
-              onMouseEnter={(e) => {
-                if (!active) e.currentTarget.style.background = 'var(--bg-tertiary)';
-              }}
-              onMouseLeave={(e) => {
-                if (!active) e.currentTarget.style.background = 'transparent';
               }}
               title={sidebarCollapsed ? item.label : undefined}
             >
@@ -120,6 +114,7 @@ export default function Sidebar() {
       }}>
         <button
           onClick={toggleDarkMode}
+          className="nav-item"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -135,10 +130,7 @@ export default function Sidebar() {
             fontWeight: 500,
             width: '100%',
             justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-            transition: 'all 0.15s ease',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
           title={darkMode ? 'Light mode' : 'Dark mode'}
         >
           {darkMode ? <Sun size={20} /> : <Moon size={20} />}
@@ -146,6 +138,7 @@ export default function Sidebar() {
         </button>
         <button
           onClick={toggleSidebar}
+          className="nav-item"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -161,19 +154,57 @@ export default function Sidebar() {
             fontWeight: 500,
             width: '100%',
             justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-            transition: 'all 0.15s ease',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
         >
           {sidebarCollapsed ? <PanelLeft size={20} /> : <PanelLeftClose size={20} />}
           {!sidebarCollapsed && 'Collapse'}
         </button>
+
+        {/* User Profile */}
+        <div style={{
+          marginTop: '8px',
+          padding: sidebarCollapsed ? '8px 0' : '8px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+          gap: '10px',
+          cursor: 'pointer',
+          borderRadius: 'var(--radius-md)',
+        }} className="nav-item">
+          <div style={{
+            width: 32,
+            height: 32,
+            borderRadius: '50%',
+            background: 'var(--accent)',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontFamily: 'var(--font-display)',
+            fontWeight: 600,
+            fontSize: '14px',
+            flexShrink: 0,
+          }}>
+            A
+          </div>
+          {!sidebarCollapsed && (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>Alex Rivera</span>
+              <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Pro Plan</span>
+            </div>
+          )}
+        </div>
       </div>
 
       <style>{`
         @media (max-width: 767px) {
           .sidebar-desktop { display: none !important; }
+        }
+        .nav-item {
+          transition: all 0.15s ease;
+        }
+        .nav-item:hover {
+          background: var(--bg-tertiary) !important;
         }
       `}</style>
     </aside>

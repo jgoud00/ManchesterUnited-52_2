@@ -116,8 +116,8 @@ export default function GoalsView() {
               <motion.div
                 key={goal.id}
                 layout
-                className="card"
-                style={{ padding: '20px' }}
+                className="card stat-card"
+                style={{ padding: '20px', transition: 'all 0.2s ease' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                   <div>
@@ -146,7 +146,10 @@ export default function GoalsView() {
                       style={{
                         background: 'none', border: 'none', color: 'var(--text-tertiary)',
                         cursor: 'pointer', padding: '6px',
+                        transition: 'color 0.15s ease'
                       }}
+                      onMouseEnter={(e) => e.currentTarget.style.color = 'var(--priority-high)'}
+                      onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-tertiary)'}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -163,7 +166,8 @@ export default function GoalsView() {
                       transition={{ duration: 0.8, ease: 'easeOut' }}
                       style={{
                         height: '100%', borderRadius: 4,
-                        background: completed ? 'var(--success)' : 'var(--accent)',
+                        background: (completed || pct >= 80) ? 'var(--success)' : 'var(--accent)',
+                        boxShadow: `0 0 8px ${(completed || pct >= 80) ? 'var(--success)' : 'var(--accent)'}`,
                       }}
                     />
                   </div>
